@@ -1,0 +1,1238 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Punky Tiger Labs - The Intersection of Physical and Digital</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&family=Roboto+Mono:wght@400;700&display=swap" rel="stylesheet">
+    
+    <!-- Favicon -->
+    <link rel="icon" href="https://i.postimg.cc/JnKzwK0T/Recurso-2punkylabs-png.png" type="image/png">
+
+    <style>
+        /* --- Custom Properties & Themes --- */
+        :root {
+            --bg-dark: #0D0D0D;
+            --bg-light: #F7F7F7;
+            --text-dark-primary: #EAEAEA;
+            --text-dark-secondary: #A0A0A0;
+            --text-light-primary: #1A1A1A;
+            --text-light-secondary: #555555;
+            --accent-primary: #22d3ee;   /* Cyan */
+            --accent-secondary: #8b5cf6; /* Violet */
+            --accent-tertiary: #3b82f6;  /* Blue */
+            --slate-custom: #1F1F1F;
+        }
+
+        /* --- Preloader Styling --- */
+        #preloader {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: var(--bg-dark);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            transition: opacity 0.5s ease-out, visibility 0.5s ease-out;
+            flex-direction: column;
+            gap: 1rem;
+        }
+        #preloader.hidden {
+            opacity: 0;
+            visibility: hidden;
+        }
+        #preloader-counter {
+            font-family: 'Roboto Mono', monospace;
+            font-size: 3rem;
+            color: var(--text-dark-primary);
+        }
+        #progress-bar-container {
+            width: 200px;
+            height: 8px;
+            border: 1px solid var(--slate-custom);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        #progress-bar {
+            width: 0%;
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent-primary), var(--accent-tertiary), var(--accent-secondary));
+            transition: width 0.1s linear;
+        }
+
+        #main-content {
+            opacity: 0;
+            transition: opacity 0.5s ease-in;
+        }
+        #main-content.loaded {
+            opacity: 1;
+        }
+
+        /* --- General Body Styles --- */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-dark-primary);
+        }
+
+        /* --- Theme Styling --- */
+        .theme-dark {
+            background-color: var(--bg-dark);
+            color: var(--text-dark-primary);
+        }
+        section.theme-dark, footer.theme-dark {
+             position: relative;
+             overflow: hidden;
+        }
+        .theme-light {
+            background-color: var(--bg-light);
+            color: var(--text-light-primary);
+        }
+
+        /* --- Dynamic Background for Light Theme --- */
+        .dynamic-light-bg {
+            background-image:
+                radial-gradient(circle at 15% 50%, rgba(34, 211, 238, 0.05), transparent 20%),
+                radial-gradient(circle at 85% 30%, rgba(139, 92, 246, 0.05), transparent 20%);
+            background-size: 150% 150%;
+            animation: subtle-motion 40s ease infinite;
+        }
+        @keyframes subtle-motion {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* --- Gradient Text Styling --- */
+        .highlight-gradient-text {
+            background: linear-gradient(90deg, var(--accent-primary), var(--accent-tertiary), var(--accent-secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .gradient-text-dark {
+            background: linear-gradient(90deg, #FFFFFF, #A0A0A0);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        /* --- Mobile Menu Styling --- */
+        .mobile-menu-panel {
+            transition: opacity 0.3s ease-in-out;
+        }
+        .hamburger-line {
+            transition: transform 0.3s ease-in-out, opacity 0.3s ease-in-out;
+        }
+        .hamburger-btn.open .line-1 {
+            transform: translateY(8px) rotate(45deg);
+        }
+        .hamburger-btn.open .line-2 {
+            opacity: 0;
+        }
+        .hamburger-btn.open .line-3 {
+            transform: translateY(-8px) rotate(-45deg);
+        }
+
+        /* --- Hero Section & Canvas --- */
+        #hero-canvas-container {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 1;
+            opacity: 0.4;
+            mask-image: radial-gradient(circle at 50% 50%, black 30%, transparent 70%);
+            -webkit-mask-image: radial-gradient(circle at 50% 50%, black 30%, transparent 70%);
+        }
+        .spotlight {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(circle, rgba(59, 130, 246, 0.08) 0%, rgba(59, 130, 246, 0) 40%);
+            pointer-events: none;
+            transition: transform 0.1s ease-out;
+        }
+        
+        /* --- Node Canvas Styling --- */
+        .node-canvas {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 0; opacity: 0.3;
+        }
+        
+        /* --- Interactive 3D Tilt Cards --- */
+        .interactive-card {
+            transform-style: preserve-3d;
+            transition: transform 0.3s cubic-bezier(0.23, 1, 0.32, 1), box-shadow 0.3s ease;
+        }
+
+        /* --- Projects Section --- */
+        #projects-container {
+            height: 150vh; 
+            display: flex; 
+            align-items: center; 
+            overflow-x: hidden;
+        }
+        #projects-track {
+            display: flex; 
+            align-items: flex-start;
+            gap: 2vw; 
+            padding: 0 10vw; 
+            will-change: transform;
+        }
+        .project-card {
+            width: 400px; height: 500px; flex-shrink: 0; position: relative;
+        }
+        .project-card-content {
+            position: absolute; inset: 0; padding: 2rem; border-radius: 0.75rem;
+            background-color: var(--slate-custom); display: flex; flex-direction: column;
+            transform: translateZ(20px);
+        }
+        .project-card::before {
+            content: ""; position: absolute; inset: 0; border-radius: 0.75rem; border: 2px solid transparent;
+            background: linear-gradient(120deg, var(--accent-primary), var(--accent-secondary)) border-box;
+            -webkit-mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: exclude; mask-composite: exclude;
+            z-index: -1; opacity: 0; transition: opacity 0.3s ease-in-out;
+            transform: translateZ(0);
+        }
+        .project-card:hover::before { opacity: 1; }
+
+        /* --- Scroll Animations --- */
+        [data-scroll-anim] { opacity: 0; transition: opacity 0.8s ease, transform 0.8s ease; }
+        [data-scroll-anim="fade-in"] { transform: translateY(20px); }
+        [data-scroll-anim="fade-in"].is-visible { opacity: 1; transform: translateY(0); }
+
+        /* --- VeriMexico Showcase Section --- */
+        .phone-mockup {
+            position: relative;
+            width: 100%;
+            max-width: 280px;
+            margin: 0 auto;
+            border: 12px solid #2a2a2a;
+            border-top-width: 25px;
+            border-bottom-width: 25px;
+            border-radius: 36px;
+            box-shadow: 0 20px 50px -15px rgba(0,0,0,0.6), inset 0 0 0 2px #1a1a1a;
+            background: #0D0D0D;
+            aspect-ratio: 9 / 19.5;
+            z-index: 10;
+        }
+        .phone-mockup-content {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            border-radius: 24px;
+            background-color: #000;
+        }
+        .phone-mockup-content img,
+        .phone-mockup-content iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+            object-fit: cover;
+        }
+        
+        /* --- Stripe-inspired Staggered Section --- */
+        .staggered-item {
+            display: grid;
+            grid-template-columns: repeat(1, 1fr);
+            gap: 2rem;
+            align-items: center;
+            padding: 4rem 0;
+        }
+        @media (min-width: 1024px) {
+            .staggered-item {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 4rem;
+            }
+            .staggered-item:nth-child(even) .staggered-text { order: 2; }
+            .staggered-item:nth-child(even) .staggered-visual { order: 1; }
+        }
+        .staggered-visual {
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .staggered-text h3 {
+            font-size: 2.25rem;
+            font-weight: 700;
+            letter-spacing: -0.025em;
+            margin-bottom: 1.5rem;
+        }
+         .staggered-text p {
+            font-size: 1.125rem;
+            color: var(--text-dark-secondary);
+        }
+
+        /* --- Video Player Styling --- */
+        .video-wrapper {
+            position: relative;
+            cursor: pointer;
+        }
+        .video-poster {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            object-fit: cover;
+            transition: opacity 0.3s ease;
+            border-radius: 24px;
+        }
+        .play-button {
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%) scale(1);
+            width: 70px; height: 70px;
+            background: rgba(0,0,0,0.5);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border: 2px solid rgba(255, 255, 255, 0.8);
+            transition: all 0.3s ease;
+            z-index: 1;
+        }
+        .play-button:hover {
+            transform: translate(-50%, -50%) scale(1.1);
+            background: rgba(0,0,0,0.7);
+        }
+        .play-button svg {
+            width: 30px; height: 30px;
+            color: white;
+            margin-left: 4px; /* Optical alignment for play icon */
+        }
+        .video-wrapper iframe {
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+        .video-wrapper.playing .video-poster,
+        .video-wrapper.playing .play-button {
+            opacity: 0;
+            pointer-events: none;
+        }
+        .video-wrapper.playing iframe {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        /* --- Product Gallery --- */
+        #gallery-main-image {
+            transition: opacity 0.3s ease-in-out;
+        }
+        .gallery-thumbnail {
+            cursor: pointer;
+            opacity: 0.5;
+            transition: opacity 0.3s ease, transform 0.3s ease, border-color 0.3s ease;
+            border: 2px solid transparent;
+        }
+        .gallery-thumbnail:hover {
+            opacity: 1;
+            transform: scale(1.05);
+        }
+        .gallery-thumbnail.active {
+            opacity: 1;
+            border-color: var(--accent-primary);
+        }
+
+        /* --- Technology Section --- */
+        .tech-pillar-card {
+            background-color: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(5px);
+            -webkit-backdrop-filter: blur(5px);
+            border: 1px solid rgba(0, 0, 0, 0.05);
+            transition: background-color 0.3s ease, transform 0.3s ease;
+        }
+        .tech-pillar-card:hover {
+            transform: translateY(-5px);
+            background-color: rgba(255, 255, 255, 1);
+        }
+        .tech-logo {
+            transition: transform 0.3s ease, filter 0.3s ease;
+            filter: grayscale(80%) opacity(0.6);
+        }
+        .tech-logo:hover {
+            transform: scale(1.1);
+            filter: grayscale(0%) opacity(1);
+        }
+        #tech-globe-background {
+            position: absolute;
+            inset: 0;
+            z-index: 0;
+            opacity: 0.15;
+            mask-image: radial-gradient(circle, black 40%, transparent 80%);
+            -webkit-mask-image: radial-gradient(circle, black 40%, transparent 80%);
+        }
+
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- Preloader Section -->
+    <div id="preloader">
+        <div id="preloader-counter">0</div>
+        <div id="progress-bar-container">
+            <div id="progress-bar"></div>
+        </div>
+    </div>
+
+    <div id="main-content">
+        <div id="hero-canvas-container"></div>
+
+        <div class="relative z-10">
+            <header id="header" class="fixed top-0 left-0 right-0 z-50 transition-all duration-300">
+                <div class="container mx-auto px-6 py-4">
+                    <div class="flex justify-between items-center">
+                        <a href="#hero" class="flex items-center gap-x-3 flex-shrink-0">
+                            <img src="https://i.postimg.cc/JnKzwK0T/Recurso-2punkylabs-png.png" alt="Punky Tiger Labs Logo" class="w-9 h-9">
+                            <span class="text-2xl font-bold font-mono tracking-tighter">
+                                Punky Tiger <span class="highlight-gradient-text">Labs</span>
+                            </span>
+                        </a>
+                        <!-- Desktop Navigation -->
+                        <nav class="hidden lg:flex items-center space-x-8">
+                            <a href="#vision" class="text-text-dark-secondary hover:text-white transition-colors duration-200">Vision</a>
+                            <a href="#about" class="text-text-dark-secondary hover:text-white transition-colors duration-200">About Us</a>
+                            <a href="#projects" class="text-text-dark-secondary hover:text-white transition-colors duration-200">Projects</a>
+                            <a href="#tech" class="text-text-dark-secondary hover:text-white transition-colors duration-200">Technology</a>
+                            <a href="mailto:Alvaro.lopez@punkytigerlabs.io" target="_blank" class="bg-white text-black font-bold py-2 px-5 rounded-lg hover:bg-slate-200 transition-all duration-200">
+                                Contact
+                            </a>
+                        </nav>
+                        <!-- Mobile Menu Button -->
+                        <div class="lg:hidden">
+                            <button id="hamburger-btn" class="hamburger-btn space-y-2 z-50">
+                                <div class="w-6 h-0.5 bg-white hamburger-line line-1"></div>
+                                <div class="w-6 h-0.5 bg-white hamburger-line line-2"></div>
+                                <div class="w-6 h-0.5 bg-white hamburger-line line-3"></div>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </header>
+            
+            <!-- Mobile Menu Panel -->
+            <div id="mobile-menu" class="hidden mobile-menu-panel fixed inset-0 bg-bg-dark/95 backdrop-blur-sm z-40">
+                <nav class="flex flex-col items-center justify-center h-full space-y-8">
+                    <a href="#vision" class="text-3xl text-text-dark-secondary hover:text-white transition-colors">Vision</a>
+                    <a href="#about" class="text-3xl text-text-dark-secondary hover:text-white transition-colors">About Us</a>
+                    <a href="#projects" class="text-3xl text-text-dark-secondary hover:text-white transition-colors">Projects</a>
+                    <a href="#tech" class="text-3xl text-text-dark-secondary hover:text-white transition-colors">Technology</a>
+                    <a href="mailto:Alvaro.lopez@punkytigerlabs.io" target="_blank" class="text-3xl text-text-dark-secondary hover:text-white transition-colors">Contact</a>
+                </nav>
+            </div>
+
+            <main>
+                <section id="hero" class="relative h-screen flex items-center justify-center theme-dark" data-node-canvas="true">
+                    <div class="spotlight"></div>
+                    <div class="relative z-10 text-center px-4 pt-24 md:pt-16">
+                        <h1 class="text-5xl md:text-7xl lg:text-8xl font-black tracking-tighter mb-6" data-scroll-anim="fade-in">
+                            <span class="gradient-text-dark">Where Physical</span> <br class="hidden md:block" /> <span class="gradient-text-dark">Meets</span> <span class="highlight-gradient-text">Digital.</span>
+                        </h1>
+                        <p class="max-w-2xl mx-auto text-lg md:text-xl text-text-dark-secondary mb-10" data-scroll-anim="fade-in" style="transition-delay: 0.2s;">
+                            We build the infrastructure for the next era of interaction, creating technology that augments reality instead of replacing it.
+                        </p>
+                        <div class="flex justify-center items-center gap-8" data-scroll-anim="fade-in" style="transition-delay: 0.4s;">
+                            <a href="#vision" class="highlight-gradient-text font-bold text-lg py-3 px-2 transition-all duration-300 hover:opacity-80">
+                                Our Vision
+                            </a>
+                            <a href="#projects" class="bg-slate-custom text-white font-bold py-3 px-8 rounded-lg hover:bg-opacity-80 transition-colors duration-200">
+                                Explore Projects
+                            </a>
+                        </div>
+                    </div>
+                </section>
+                
+                <section id="vision" class="py-20 md:py-32 theme-light dynamic-light-bg">
+                    <div class="container mx-auto px-6 text-center"><div class="max-w-3xl mx-auto"><h2 class="text-4xl md:text-5xl font-bold tracking-tight mb-4" data-scroll-anim="fade-in">The <span class="highlight-gradient-text">Phigital</span> Manifesto</h2><p class="text-lg text-text-light-secondary" data-scroll-anim="fade-in" style="transition-delay: 0.1s;">Our core principles guide every innovation. We believe in technology that's tangible, verifiable, and truly intelligent.</p></div>
+                    <div class="grid md:grid-cols-3 gap-8 mt-16 max-w-6xl mx-auto">
+                        <div class="bg-white p-8 rounded-xl shadow-xl hover:shadow-2xl interactive-card" data-scroll-anim="fade-in" style="transition-delay: 0.2s;">
+                            <div class="text-4xl mb-4 font-bold highlight-gradient-text">01</div><h3 class="text-xl font-bold mb-2">Physical First, Digitally Enhanced</h3><p class="text-text-light-secondary">Technology must anchor in reality to enhance it. Every digital innovation we create has a purpose and an anchor in the physical world.</p>
+                        </div>
+                        <div class="bg-white p-8 rounded-xl shadow-xl hover:shadow-2xl interactive-card" data-scroll-anim="fade-in" style="transition-delay: 0.3s;">
+                            <div class="text-4xl mb-4 font-bold highlight-gradient-text">02</div><h3 class="text-xl font-bold mb-2">Verified Truth via Blockchain</h3><p class="text-text-light-secondary">We create immutable links between physical objects and digital identities. Authenticity becomes an undeniable, transparent truth.</p>
+                        </div>
+                        <div class="bg-white p-8 rounded-xl shadow-xl hover:shadow-2xl interactive-card" data-scroll-anim="fade-in" style="transition-delay: 0.4s;">
+                            <div class="text-4xl mb-4 font-bold highlight-gradient-text">03</div><h3 class="text-xl font-bold mb-2">AI That Understands Both Worlds</h3><p class="text-text-light-secondary">Our AI learns from the real world, understands physical constraints, and augments human capability instead of blindly automating it.</p>
+                        </div>
+                    </div></div>
+                </section>
+
+                <section id="about" class="theme-dark py-20 md:py-32" data-node-canvas="true">
+                    <div class="relative z-10 container mx-auto px-6">
+                        <div class="text-center max-w-3xl mx-auto mb-16">
+                            <h2 class="text-4xl md:text-5xl font-bold tracking-tight mb-4" data-scroll-anim="fade-in">Visionary Leadership</h2>
+                            <p class="text-lg text-text-dark-secondary" data-scroll-anim="fade-in" style="transition-delay: 0.1s;">
+                                We are a collective of veteran technologists, visionary artists, and strategic thinkers dedicated to building a more authentic and interactive world.
+                            </p>
+                        </div>
+                        <div class="flex justify-center" data-scroll-anim="fade-in" style="transition-delay: 0.2s;">
+                            <div class="bg-slate-custom p-8 rounded-xl interactive-card border border-white/10 max-w-md">
+                                <img src="https://i.postimg.cc/8P4YJ4W9/Alvaro-pfp.png" alt="Álvaro Mauricio López Zúñiga" class="w-32 h-32 rounded-full mx-auto mb-6 border-4 border-cyan-400 object-cover" loading="lazy">
+                                <h3 class="text-3xl font-bold text-center text-white">Álvaro Mauricio López Zúñiga</h3>
+                                <p class="text-center highlight-gradient-text font-mono text-lg mb-4">CEO & Founder</p>
+                                <p class="text-text-dark-secondary text-center mb-6">Serial entrepreneur and gaming visionary leading the phigital revolution with 3 proprietary patents and a clear path to market leadership.</p>
+                                <div class="flex flex-wrap justify-center gap-3">
+                                    <span class="bg-cyan-400/10 text-cyan-400 text-sm font-semibold px-3 py-1 rounded-full">3 Patents</span>
+                                    <span class="bg-violet-500/10 text-violet-400 text-sm font-semibold px-3 py-1 rounded-full">Gaming Visionary</span>
+                                    <span class="bg-blue-500/10 text-blue-400 text-sm font-semibold px-3 py-1 rounded-full">Serial Entrepreneur</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+                
+                <section id="projects" class="theme-dark pt-20 md:pt-32" data-node-canvas="true">
+                    <div class="relative z-10">
+                        <div class="container mx-auto px-6">
+                            <div class="text-center max-w-3xl mx-auto mb-16">
+                                <h2 class="text-4xl md:text-5xl font-bold tracking-tight mb-4" data-scroll-anim="fade-in">Projects Defining Tomorrow</h2>
+                                <p class="text-lg text-text-dark-secondary" data-scroll-anim="fade-in" style="transition-delay: 0.1s;">
+                                    From foundational research to commercial applications, our portfolio is actively building the phigital future.
+                                </p>
+                            </div>
+                        </div>
+                        <div id="projects-container">
+                            <div id="projects-track">
+                                <!-- CARD 1: Satoshi Ghost -->
+                                <div class="project-card interactive-card mt-0">
+                                    <div class="project-card-content">
+                                        <p class="font-mono text-sm highlight-gradient-text mb-2">Blockchain Research</p>
+                                        <h3 class="text-2xl font-bold mb-3">Satoshi Ghost</h3>
+                                        <p class="text-text-dark-secondary">An R&D lab dedicated to exploring next-generation blockchain protocols and reimagining computational efficiency.</p>
+                                        <img src="https://i.postimg.cc/fy3RDvWc/cpu3.png" class="rounded-lg my-4 flex-grow object-cover" alt="Satoshi Ghost project image" loading="lazy">
+                                        <a href="#" class="mt-auto text-cyan-400 font-semibold hover:text-white transition-colors">Learn More &rarr;</a>
+                                    </div>
+                                </div>
+                                <!-- CARD 2: GlyphLink -->
+                                <div class="project-card interactive-card mt-16">
+                                    <div class="project-card-content">
+                                        <p class="font-mono text-sm highlight-gradient-text mb-2">Anti-Counterfeiting Protocol</p>
+                                        <h3 class="text-2xl font-bold mb-3">GlyphLink</h3>
+                                        <p class="text-text-dark-secondary">Our flagship authentication system that creates unbreakable links between physical items and their digital identities.</p>
+                                        <img src="https://i.postimg.cc/MKT8W1RT/iphone-test-1.png" class="rounded-lg my-4 flex-grow object-contain" alt="GlyphLink project on a phone" loading="lazy">
+                                        <a href="#glyphlink-showcase" class="mt-auto text-cyan-400 font-semibold hover:text-white transition-colors">Learn More &rarr;</a>
+                                    </div>
+                                </div>
+                                <!-- CARD 3: VeriMexico -->
+                                <div class="project-card interactive-card mt-32">
+                                    <div class="project-card-content flex flex-col">
+                                        <p class="font-mono text-sm highlight-gradient-text mb-2">GovTech Case Study</p>
+                                        <h3 class="text-2xl font-bold mb-3">VeriMexico</h3>
+                                        <p class="text-text-dark-secondary">Our successful pilot program deploying GlyphLink technology to secure official documents and eradicate fraud for government entities.</p>
+                                        <img src="https://i.postimg.cc/NM7zFpDm/Generated-image-1-3-1.png" class="rounded-lg my-4 flex-grow object-cover" alt="VeriMexico project image" loading="lazy">
+                                        <a href="#verimexico-showcase" class="mt-auto text-cyan-400 font-semibold hover:text-white transition-colors">
+                                            Explore Case Study &rarr;
+                                        </a>
+                                    </div>
+                                </div>
+                                <!-- CARD 4: Macchiato -->
+                                <div class="project-card interactive-card mt-48">
+                                    <div class="project-card-content flex flex-col">
+                                        <p class="font-mono text-sm highlight-gradient-text mb-2">Phigital Entertainment</p>
+                                        <h3 class="text-2xl font-bold mb-3">Macchiato</h3>
+                                        <p class="text-text-dark-secondary">An immersive gaming experience from our entertainment division, Phunky Games, showcasing the power of phigital interaction.</p>
+                                        <img src="https://i.postimg.cc/h4JmSL5Z/coleccionistas.png" class="rounded-lg my-4 flex-grow object-cover" alt="Macchiato project image" loading="lazy">
+                                        <a href="https://www.phunkygames.com" target="_blank" rel="noopener noreferrer" class="mt-auto w-full text-center bg-gradient-to-r from-cyan-400 via-blue-500 to-violet-500 text-white font-bold py-3 px-6 rounded-lg hover:opacity-90 transition-opacity duration-200">
+                                            Play Now
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+                
+                <section id="glyphlink-showcase" class="theme-dark pb-20 md:pb-32" data-node-canvas="true">
+                    <div class="relative z-10 container mx-auto px-6">
+                        <div class="grid md:grid-cols-2 gap-12 items-center">
+                            <div data-scroll-anim="fade-in">
+                                <p class="font-mono text-sm highlight-gradient-text mb-2">The New Standard for Trust</p>
+                                <h2 class="text-4xl md:text-5xl font-bold tracking-tight mb-6">GlyphLink Protocol</h2>
+                                <p class="text-lg text-text-dark-secondary mb-8">Counterfeiting and digital fraud represent a \$2.3 trillion global problem. QR codes have failed. We've built the solution: a symbolic visual protocol powered by AI and anchored on the blockchain to guarantee authenticity for any physical or digital asset.</p>
+                                <ul class="space-y-4 mb-8">
+                                    <li class="flex items-start gap-3">
+                                        <svg class="w-6 h-6 flex-shrink-0 text-cyan-400 mt-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                        <span><strong class="text-white">AI-Verified Glyphs:</strong> Aesthetic, meaningful, and impossible to clone visual keys.</span>
+                                    </li>
+                                    <li class="flex items-start gap-3">
+                                        <svg class="w-6 h-6 flex-shrink-0 text-cyan-400 mt-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                        <span><strong class="text-white">Blockchain-Anchored:</strong> Creating an immutable NFT-backed proof of authenticity for every item.</span>
+                                    </li>
+                                    <li class="flex items-start gap-3">
+                                        <svg class="w-6 h-6 flex-shrink-0 text-cyan-400 mt-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                        <span><strong class="text-white">Proven in the Field:</strong> Actively being deployed in the <strong class="text-white">VeriMexico</strong> pilot with government entities and public notaries.</span>
+                                    </li>
+                                </ul>
+                                <a href="mailto:Alvaro.lopez@punkytigerlabs.io" target="_blank" class="bg-gradient-to-r from-cyan-400 via-blue-500 to-violet-500 text-white font-bold py-3 px-8 rounded-lg hover:opacity-90 transition-opacity duration-200">
+                                    Request a Demo
+                                </a>
+                            </div>
+                            <div class="relative h-96" data-scroll-anim="fade-in" style="transition-delay: 0.2s;">
+                                <div class="w-full h-full bg-slate-custom rounded-xl flex items-center justify-center p-8 interactive-card">
+                                   <img src="https://i.postimg.cc/Mp6vN12G/Recurso-1glyphlink-png.png" alt="Official GlyphLink Logo" class="max-w-full max-h-full object-contain" loading="lazy">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+                
+                <section id="verimexico-showcase" class="theme-dark py-20 md:py-32" data-node-canvas="true">
+                    <div class="relative z-10 container mx-auto px-6">
+                        <div class="text-center max-w-3xl mx-auto mb-20">
+                            <p class="font-mono text-sm highlight-gradient-text mb-2" data-scroll-anim="fade-in">CASE STUDY: VERIMEXICO</p>
+                            <h2 class="text-4xl md:text-5xl font-bold tracking-tight mb-4" data-scroll-anim="fade-in" style="transition-delay: 0.1s;">Truth, Made Unforgeable</h2>
+                            <p class="text-lg text-text-dark-secondary" data-scroll-anim="fade-in" style="transition-delay: 0.2s;">
+                                Our AI and Blockchain platform transforms any document into a secure digital asset, instantly verifiable and immune to fraud. We certify trust for governments, notaries, and citizens.
+                            </p>
+                        </div>
+
+                        <div class="max-w-6xl mx-auto mb-24">
+                            <div class="text-center mb-12" data-scroll-anim="fade-in">
+                                <h3 class="text-3xl font-bold tracking-tight">The Foundation of Modern Trust</h3>
+                            </div>
+                            <div class="grid md:grid-cols-3 gap-8 text-center">
+                                <div class="bg-slate-custom p-8 rounded-xl interactive-card border border-white/10" data-scroll-anim="fade-in" style="transition-delay: 0.1s;">
+                                    <svg class="w-12 h-12 mb-6 mx-auto text-cyan-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.286z" /></svg>
+                                    <h4 class="text-xl font-bold mb-2">Unyielding Security</h4>
+                                    <p class="text-text-dark-secondary">Our cryptographic seal ensures your documents are tamper-proof, anchored forever on the blockchain.</p>
+                                </div>
+                                <div class="bg-slate-custom p-8 rounded-xl interactive-card border border-white/10" data-scroll-anim="fade-in" style="transition-delay: 0.2s;">
+                                    <svg class="w-12 h-12 mb-6 mx-auto text-violet-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M13.19 8.688a4.5 4.5 0 011.242 7.244l-4.5 4.5a4.5 4.5 0 01-6.364-6.364l1.757-1.757m13.35-.622l1.757-1.757a4.5 4.5 0 00-6.364-6.364l-4.5 4.5a4.5 4.5 0 001.242 7.244" /></svg>
+                                    <h4 class="text-xl font-bold mb-2">Efficient Integration</h4>
+                                    <p class="text-text-dark-secondary">Deploy VeriMexico with ease through our robust API, designed for enterprise-level workflows.</p>
+                                </div>
+                                <div class="bg-slate-custom p-8 rounded-xl interactive-card border border-white/10" data-scroll-anim="fade-in" style="transition-delay: 0.3s;">
+                                    <svg class="w-12 h-12 mb-6 mx-auto text-blue-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                                    <h4 class="text-xl font-bold mb-2">Verifiable Trust</h4>
+                                    <p class="text-text-dark-secondary">Empower anyone, anywhere, to instantly verify authenticity with a simple scan.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="max-w-6xl mx-auto mb-24">
+                            <div class="text-center mb-12" data-scroll-anim="fade-in">
+                                <h3 class="text-3xl font-bold tracking-tight">A Simple Process for Absolute Security</h3>
+                            </div>
+                            <div class="grid md:grid-cols-5 gap-8 items-center text-center">
+                                <div class="bg-slate-custom p-8 rounded-xl interactive-card border border-white/10" data-scroll-anim="fade-in" style="transition-delay: 0.1s;">
+                                    <p class="font-mono text-sm highlight-gradient-text mb-2">STEP 1</p>
+                                    <h4 class="text-xl font-bold mb-2">Upload & AI Analysis</h4>
+                                    <p class="text-text-dark-secondary">An institution uploads the document. Our AI engine analyzes its structure and validates data consistency.</p>
+                                </div>
+                                <div class="hidden md:flex justify-center items-center text-slate-600" data-scroll-anim="fade-in" style="transition-delay: 0.2s;">
+                                    <svg class="w-8 h-8" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" /></svg>
+                                </div>
+                                <div class="bg-slate-custom p-8 rounded-xl interactive-card border border-white/10" data-scroll-anim="fade-in" style="transition-delay: 0.3s;">
+                                    <p class="font-mono text-sm highlight-gradient-text mb-2">STEP 2</p>
+                                    <h4 class="text-xl font-bold mb-2">GlyphLink Creation</h4>
+                                    <p class="text-text-dark-secondary">A unique hash is anchored to the blockchain as an NFT and encapsulated in our proprietary visual code.</p>
+                                </div>
+                                 <div class="hidden md:flex justify-center items-center text-slate-600" data-scroll-anim="fade-in" style="transition-delay: 0.4s;">
+                                    <svg class="w-8 h-8" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" /></svg>
+                                </div>
+                                <div class="bg-slate-custom p-8 rounded-xl interactive-card border border-white/10" data-scroll-anim="fade-in" style="transition-delay: 0.5s;">
+                                    <p class="font-mono text-sm highlight-gradient-text mb-2">STEP 3</p>
+                                    <h4 class="text-xl font-bold mb-2">Instant Verification</h4>
+                                    <p class="text-text-dark-secondary">Anyone can scan the GlyphLink to confirm authenticity and view the official information in real-time.</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="max-w-4xl mx-auto mb-24" data-scroll-anim="fade-in">
+                             <div class="text-center mb-12">
+                                <h3 class="text-3xl font-bold tracking-tight">Our Growing Trust Ecosystem</h3>
+                                <p class="text-lg text-text-dark-secondary mt-2">Real impact, measured in real numbers.</p>
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 text-center">
+                                <div>
+                                    <h2 class="text-6xl font-black highlight-gradient-text" data-count="5300">0</h2>
+                                    <p class="text-text-dark-secondary mt-2">Documents Certified</p>
+                                </div>
+                                <div>
+                                    <h2 class="text-6xl font-black highlight-gradient-text" data-count="1.2">0.0</h2>
+                                    <p class="text-text-dark-secondary mt-2">Million USD in Estimated Savings</p>
+                                </div>
+                                <div>
+                                    <h2 class="text-6xl font-black highlight-gradient-text" data-count="1">0</h2>
+                                    <p class="text-text-dark-secondary mt-2">Municipality in Pilot</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- App in Action Section -->
+                        <div class="max-w-5xl mx-auto mb-24">
+                            <div class="text-center mb-16" data-scroll-anim="fade-in">
+                                <h3 class="text-4xl md:text-5xl font-bold tracking-tight">The App in Action</h3>
+                                <p class="text-lg text-text-dark-secondary mt-4 max-w-2xl mx-auto">
+                                    Experience the VeriMexico workflow. An intuitive interface designed to deliver absolute security with unprecedented simplicity.
+                                </p>
+                            </div>
+
+                            <div class="staggered-container space-y-16 lg:space-y-0">
+                                <!-- Item 1: Instant Verification (Video) -->
+                                <div class="staggered-item" data-scroll-anim="fade-in">
+                                    <div class="staggered-text lg:pr-8">
+                                        <p class="font-mono text-sm highlight-gradient-text mb-4">VERIFICATION</p>
+                                        <h3>Instant verification, anywhere.</h3>
+                                        <p>Any citizen can scan the GlyphLink with their smartphone to validate the document's authenticity in seconds, accessing the official information anchored on the blockchain.</p>
+                                    </div>
+                                    <div class="staggered-visual">
+                                        <div class="phone-mockup">
+                                            <div class="phone-mockup-content video-wrapper">
+                                                <img src="https://i.postimg.cc/3JV9CY05/Whats-App-Image-2025-07-17-at-10-15-46-AM-1.jpg" alt="VeriMexico App Demo Poster" class="video-poster" loading="lazy">
+                                                <button class="play-button" aria-label="Play Video">
+                                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"></path></svg>
+                                                </button>
+                                                <iframe 
+                                                    src="https://www.youtube.com/embed/N2v7q_JfnBw?enablejsapi=1&loop=1&playlist=N2v7q_JfnBw&controls=0&showinfo=0&autohide=1&modestbranding=1" 
+                                                    title="VeriMexico app demonstration" 
+                                                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+                                                    allowfullscreen>
+                                                </iframe>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Item 2: Scan & Certify -->
+                                <div class="staggered-item" data-scroll-anim="fade-in">
+                                    <div class="staggered-text lg:pl-8">
+                                        <p class="font-mono text-sm highlight-gradient-text mb-4">CERTIFICATION</p>
+                                        <h3>Issue secure documents from the source.</h3>
+                                        <p>Institutions can generate digital documents with a unique cryptographic seal, making them unforgeable from their creation.</p>
+                                    </div>
+                                    <div class="staggered-visual">
+                                        <div class="phone-mockup">
+                                            <div class="phone-mockup-content">
+                                                <img src="https://i.postimg.cc/Bb2dFp4k/Veri-Mexico-App1-page-0001.jpg" alt="VeriMexico app home screen" loading="lazy">
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Item 3: Unforgeable Details -->
+                                <div class="staggered-item" data-scroll-anim="fade-in">
+                                    <div class="staggered-text lg:pr-8">
+                                        <p class="font-mono text-sm highlight-gradient-text mb-4">TRANSPARENCY</p>
+                                        <h3>View the immutable details.</h3>
+                                        <p>The application displays all relevant data from the certified document, ensuring that the information you see is the original and authorized version.</p>
+                                    </div>
+                                    <div class="staggered-visual">
+                                        <div class="phone-mockup">
+                                            <div class="phone-mockup-content">
+                                                <img src="https://i.postimg.cc/nVdVccCJ/Veri-Mexico-App2-page-0003.jpg" alt="VeriMexico document details screen" loading="lazy">
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Item 4: Secure Dashboard -->
+                                <div class="staggered-item" data-scroll-anim="fade-in">
+                                    <div class="staggered-text lg:pl-8">
+                                        <p class="font-mono text-sm highlight-gradient-text mb-4">MANAGEMENT</p>
+                                        <h3>Manage all your digital assets.</h3>
+                                        <p>A centralized dashboard allows users and institutions to manage and consult all certified documents securely and efficiently.</p>
+                                    </div>
+                                    <div class="staggered-visual">
+                                        <div class="phone-mockup">
+                                            <div class="phone-mockup-content">
+                                                <img src="https://i.postimg.cc/MGyKW7jP/Veri-Mexico-App2-page-0001.jpg" alt="VeriMexico app main dashboard" loading="lazy">
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- END App in Action Section -->
+
+
+                        <!-- Product Gallery -->
+                        <div class="max-w-5xl mx-auto mb-24" data-scroll-anim="fade-in">
+                            <div class="text-center mb-12">
+                                <h3 class="text-3xl font-bold tracking-tight">The Product in Your Hands</h3>
+                                <p class="text-lg text-text-dark-secondary mt-2">A tangible look at the secure documents powered by VeriMexico.</p>
+                            </div>
+                            <div class="bg-slate-custom border border-white/10 rounded-xl p-4 md:p-6 interactive-card">
+                                <img id="gallery-main-image" src="https://i.postimg.cc/dV2PvkfN/Whats-App-Image-2025-07-09-at-4-48-18-PM.jpg" alt="VeriMexico product main image" class="w-full h-auto max-h-[60vh] object-contain rounded-lg mb-4" loading="lazy">
+                                <div id="gallery-thumbnails" class="grid grid-cols-5 gap-2 md:gap-4">
+                                    <img src="https://i.postimg.cc/dV2PvkfN/Whats-App-Image-2025-07-09-at-4-48-18-PM.jpg" alt="Product thumbnail 1" class="gallery-thumbnail rounded-md active" loading="lazy">
+                                    <img src="https://i.postimg.cc/qRPH4spY/Whats-App-Image-2025-07-07-at-2-20-09-PM-3.jpg" alt="Product thumbnail 2" class="gallery-thumbnail rounded-md" loading="lazy">
+                                    <img src="https://i.postimg.cc/sg683Ycc/Whats-App-Image-2025-07-07-at-2-20-08-PM.jpg" alt="Product thumbnail 3" class="gallery-thumbnail rounded-md" loading="lazy">
+                                    <img src="https://i.postimg.cc/P5pb81HK/Whats-App-Image-2025-07-07-at-2-20-08-PM-2.jpg" alt="Product thumbnail 4" class="gallery-thumbnail rounded-md" loading="lazy">
+                                    <img src="https://i.postimg.cc/SRHR02PN/Whats-App-Image-2025-07-07-at-2-20-08-PM-1.jpg" alt="Product thumbnail 5" class="gallery-thumbnail rounded-md" loading="lazy">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="max-w-5xl mx-auto" data-scroll-anim="fade-in">
+                            <div class="text-center mb-12">
+                                <p class="font-mono text-sm highlight-gradient-text mb-2">PILOT PROGRAM RESULTS</p>
+                                <h3 class="text-3xl md:text-4xl font-bold tracking-tight">Real Impact with San Pedro Garza García</h3>
+                            </div>
+                            <div class="bg-slate-custom border border-white/10 rounded-xl p-8 md:p-12 interactive-card">
+                                <div class="grid md:grid-cols-2 gap-8">
+                                    <div>
+                                        <h4 class="font-bold text-xl text-white mb-4">Key Achievements</h4>
+                                        <ul class="space-y-3 text-text-dark-secondary">
+                                            <li class="flex items-start"><span class="text-cyan-400 mr-3 mt-1">✓</span><span>Successful integration of official documents from the Urban Development Secretariat.</span></li>
+                                            <li class="flex items-start"><span class="text-cyan-400 mr-3 mt-1">✓</span><span>Digital certification of construction licenses, demolition permits, and more.</span></li>
+                                            <li class="flex items-start"><span class="text-cyan-400 mr-3 mt-1">✓</span><span>Deployment of our proprietary GlyphLink visual code, replacing traditional QR codes.</span></li>
+                                            <li class="flex items-start"><span class="text-cyan-400 mr-3 mt-1">✓</span><span>Registration of all certified documents on Blockchain and IPFS, creating an immutable digital backup.</span></li>
+                                        </ul>
+                                    </div>
+                                    <div class="bg-black/20 p-6 rounded-lg">
+                                        <h4 class="font-bold text-xl text-white mb-4">Why is it so effective?</h4>
+                                        <ul class="space-y-3 text-text-dark-secondary list-disc list-inside">
+                                            <li>Virtually eliminates the risk of physical forgery.</li>
+                                            <li>Makes unauthorized digital alteration impossible.</li>
+                                            <li>Facilitates validation by any citizen, with no technical knowledge.</li>
+                                            <li>Reinforces San Pedro's image as an innovative and transparent municipality.</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="tech" class="relative py-20 md:py-32 theme-light dynamic-light-bg overflow-hidden">
+                    <div id="tech-globe-background">
+                        <div id="globe-container" class="w-full h-full"></div>
+                    </div>
+                    <div class="relative z-10 container mx-auto px-6">
+                        <div class="text-center max-w-3xl mx-auto" data-scroll-anim="fade-in">
+                            <h2 class="text-4xl md:text-5xl font-bold tracking-tight mb-4">Technology for a <span class="highlight-gradient-text">Global Scale</span></h2>
+                            <p class="text-lg text-text-light-secondary">Our infrastructure is not an experiment. It's an enterprise-grade ecosystem designed for planetary adoption, ready to secure and enhance industries worldwide.</p>
+                        </div>
+                
+                        <div class="grid md:grid-cols-3 gap-8 my-16">
+                            <div class="p-8 rounded-xl shadow-lg tech-pillar-card" data-scroll-anim="fade-in" style="transition-delay: 0.1s;">
+                                <h3 class="text-2xl font-bold mb-3 text-text-light-primary">Proprietary Artificial Intelligence</h3>
+                                <p class="text-text-light-secondary">Our AI engine, 'Cognitive-Tiger', is trained for complex pattern recognition in the physical world. It goes beyond simple computer vision, interpreting textures, micro-imperfections, and geometries to create a unique and unforgeable digital fingerprint.</p>
+                            </div>
+                            <div class="p-8 rounded-xl shadow-lg tech-pillar-card" data-scroll-anim="fade-in" style="transition-delay: 0.2s;">
+                                <h3 class="text-2xl font-bold mb-3 text-text-light-primary">Hybrid & Optimized Blockchain</h3>
+                                <p class="text-text-light-secondary">We use a hybrid and optimized blockchain architecture to anchor each digital identity. This ensures not only immutability and transparency, but also the speed and cost-efficiency required for planetary-scale adoption.</p>
+                            </div>
+                            <div class="p-8 rounded-xl shadow-lg tech-pillar-card" data-scroll-anim="fade-in" style="transition-delay: 0.3s;">
+                                <h3 class="text-2xl font-bold mb-3 text-text-light-primary">Phigital Interfaces & APIs</h3>
+                                <p class="text-text-light-secondary">We design and develop the contact points where the physical and digital worlds converge. From low-energy communication protocols to robust APIs, our technology ensures a seamless and secure interaction between atoms and algorithms.</p>
+                            </div>
+                        </div>
+                
+                        <div class="text-center my-16" data-scroll-anim="fade-in">
+                            <h4 class="text-2xl font-bold text-text-light-primary mb-6">Our Battle-Tested Tech Stack</h4>
+                            <div class="flex justify-center items-center flex-wrap gap-x-8 gap-y-4">
+                                <div title="Python" class="tech-logo w-12 h-12 text-gray-400 hover:text-[#3776AB]">
+                                    <svg role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M23.227 12.102c-.043.01-.084.02-.125.033l-2.83 6.033-3.01-2.924-2.92-2.833-2.92-2.83-2.83-2.74-2.83-2.743-2.92-2.83-.002-.002-3.01-2.923L.773 11.9c.043-.01.084-.02.125-.033l2.83-6.033 3.01 2.924 2.92 2.833 2.92 2.83 2.83 2.74 2.83 2.743 2.92 2.83.002.002 3.01 2.923z" fill="currentColor"/></svg>
+                                </div>
+                                <div title="JavaScript" class="tech-logo w-12 h-12 text-gray-400 hover:text-[#F7DF1E]">
+                                    <svg role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M0 0h24v24H0V0zm22.034 18.262c.337-1.339.447-2.73.29-4.143-.215-1.943-1.06-3.803-2.42-5.165-1.36-1.36-3.22-2.205-5.165-2.42-1.413-.158-2.804-.048-4.143.29-1.923.48-3.69 1.48-5.02 2.99s-2.14 3.39-2.48 5.31c-.19 1.08-.19 2.18-.01 3.27.24 1.5.8 2.94 1.64 4.22.83 1.29 1.92 2.38 3.21 3.21 1.28.84 2.73 1.4 4.22 1.64 1.09.18 2.19.18 3.27-.01 1.92-.34 3.7-1.31 5.03-2.82s2.15-3.38 2.5-5.3c.12-.64.19-1.28.22-1.92zM12.83 12.83h-1.66V7.16h1.66zm-3.33 0H7.84V7.16h1.66zm6.66 0h-1.66V7.16h1.66zm-1.66 3.33H9.5v1.66h6.99z" fill="currentColor"/></svg>
+                                </div>
+                                <div title="Solidity" class="tech-logo w-12 h-12 text-gray-400 hover:text-[#363636]">
+                                    <svg role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 24.002C5.373 24.002 0 18.628 0 12.002S5.373.002 12 .002s12 5.373 12 12-5.373 12-12 12zM9.36 7.55l-3.3 1.898 6.94 4.008 3.3-1.898-6.94-4.008zm-3.3 6.898l3.3 1.9 3.64-2.102-3.3-1.898-3.64 2.1zM9.36 16.45l6.94-4.008 3.3 1.898-6.94 4.008-3.3-1.898zm6.94-6.11L12.66 8.24 9.36 10.14l3.64 2.1 3.3-1.898z" fill="currentColor"/></svg>
+                                </div>
+                                <div title="Amazon Web Services" class="tech-logo w-12 h-12 text-gray-400 hover:text-[#FF9900]">
+                                    <svg role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M4.683 20.095c.78.89 1.89.87 2.67.02.5-.55.83-1.23.9-1.95.12-1.23-.3-2.43-1.2-3.23-.88-.8-2.06-1.1-3.26-.9-.72.09-1.39.43-1.94.94.02.09.04.18.06.26.83-1.04 2.2-1.43 3.48-1.02 1.26.4 2.13 1.5 2.22 2.82.09 1.3-.4 2.58-1.43 3.3-1.02.7-2.32.7-3.32.02-.02 0-.04-.02-.06-.02a.154.154 0 0 1-.06-.04c.03.02.05.04.08.06zm8.012-3.3c.33-1.14-.1-2.33-1.02-3.04-.9-.7-2.1-.88-3.2-.55-1.1.33-1.98 1.29-2.2 2.45-.21 1.14.2 2.33 1.12 3.04.92.7 2.14.88 3.24.55 1.1-.33 2-1.3 2.1-2.45zm-1.55-1.3c.5.6.6 1.5.1 2.1-.5.6-1.3.7-2.02.2-.7-.5-1-1.3-.5-2.02.5-.7 1.4-.8 2.12-.3.1.05.1.05.3.02zm8.855 4.86c.2-.24.38-.5.53-.78.8-1.44.8-3.18.04-4.66-.75-1.46-2.1-2.48-3.68-2.8-1.58-.3-3.22.1-4.4 1.12-1.18 1-1.85 2.5-1.85 4.08 0 1.58.67 3.08 1.85 4.08 1.18 1.02 2.82 1.42 4.4 1.12 1.58-.3 2.93-1.34 3.68-2.8a4.83 4.83 0 0 0 .53-.78zm-2.4-2.5c-.5.6-1.4.7-2.1.2-.7-.5-.8-1.4-.3-2.02.5-.6 1.4-.7 2.1-.2.7.5.8 1.3.3 2.02z" fill="currentColor"/></svg>
+                                </div>
+                            </div>
+                        </div>
+                
+                    </div>
+                </section>
+
+                <section id="contact" class="theme-dark py-20 md:py-32" data-node-canvas="true">
+                     <div class="relative z-10 container mx-auto px-6 text-center"><div class="max-w-3xl mx-auto" data-scroll-anim="fade-in"><h2 class="text-4xl md:text-6xl font-black tracking-tighter mb-6"><span class="gradient-text-dark">Let's build the future.</span> <br class="hidden md:block"> <span class="gradient-text-dark">Together.</span></h2><p class="text-lg text-text-dark-secondary mb-10">We are looking for visionary investors and partners to join us in creating the phigital economy. If you are ready to define the next era, let's start the conversation.</p>
+                     <a href="mailto:Alvaro.lopez@punkytigerlabs.io" target="_blank" class="bg-gradient-to-r from-cyan-400 via-blue-500 to-violet-500 text-white font-bold text-lg py-4 px-10 rounded-lg hover:opacity-90 transition-opacity duration-200">Start a Conversation</a></div></div>
+                </section>
+            </main>
+            
+            <footer class="theme-dark border-t border-white/10" data-node-canvas="true">
+                <div class="relative z-10 container mx-auto px-6 py-16">
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 text-center md:text-left">
+                        <!-- Column 1: Logo & Mission -->
+                        <div class="lg:col-span-1">
+                            <a href="#hero" class="flex items-center justify-center md:justify-start gap-x-3 mb-4">
+                                <img src="https://i.postimg.cc/JnKzwK0T/Recurso-2punkylabs-png.png" alt="Punky Tiger Labs Logo" class="w-9 h-9">
+                                <span class="text-xl font-bold font-mono">Punky Tiger Labs</span>
+                            </a>
+                            <p class="text-sm text-text-dark-secondary">Engineering the bridge between atoms and algorithms.</p>
+                        </div>
+            
+                        <!-- Column 2: Products -->
+                        <div>
+                            <h4 class="font-bold text-white mb-4 tracking-wider">PRODUCTS</h4>
+                            <nav class="flex flex-col space-y-3">
+                                <a href="#glyphlink-showcase" class="text-text-dark-secondary hover:text-white transition-colors">GlyphLink</a>
+                                <a href="#verimexico-showcase" class="text-text-dark-secondary hover:text-white transition-colors">VeriMexico</a>
+                                <a href="#projects" class="text-text-dark-secondary hover:text-white transition-colors">Satoshi Ghost</a>
+                                <a href="https://www.phunkygames.com" target="_blank" rel="noopener noreferrer" class="text-text-dark-secondary hover:text-white transition-colors">Macchiato</a>
+                            </nav>
+                        </div>
+            
+                        <!-- Column 3: Company -->
+                        <div>
+                            <h4 class="font-bold text-white mb-4 tracking-wider">COMPANY</h4>
+                            <nav class="flex flex-col space-y-3">
+                                <a href="#vision" class="text-text-dark-secondary hover:text-white transition-colors">Vision</a>
+                                <a href="#about" class="text-text-dark-secondary hover:text-white transition-colors">About Us</a>
+                                <a href="#projects" class="text-text-dark-secondary hover:text-white transition-colors">Projects</a>
+                                <a href="mailto:Alvaro.lopez@punkytigerlabs.io" target="_blank" class="text-text-dark-secondary hover:text-white transition-colors">Contact</a>
+                            </nav>
+                        </div>
+            
+                        <!-- Column 4: Connect -->
+                        <div>
+                            <h4 class="font-bold text-white mb-4 tracking-wider">CONNECT</h4>
+                            <div class="flex justify-center md:justify-start space-x-5">
+                                <a href="#" aria-label="X social media" class="text-text-dark-secondary hover:text-white transition-colors">
+                                    <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+                                </a>
+                                <a href="#" aria-label="Instagram social media" class="text-text-dark-secondary hover:text-white transition-colors">
+                                    <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.85s-.012 3.584-.07 4.85c-.148 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07s-3.584-.012-4.85-.07c-3.252-.148-4.771-1.691-4.919-4.919-.058-1.265-.069-1.645-.069-4.85s.012-3.584.07-4.85c.148-3.225 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.85-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948s.014 3.667.072 4.947c.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072s3.667-.014 4.947-.072c4.358-.2 6.78-2.618 6.98-6.98.059-1.281.073-1.689.073-4.948s-.014-3.667-.072-4.947c-.2-4.358-2.618-6.78-6.98-6.98-1.281-.059-1.689-.072-4.948-.072zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.162 6.162 6.162 6.162-2.759 6.162-6.162-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4s1.791-4 4-4 4 1.79 4 4-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.441 1.441 1.441 1.441-.645 1.441-1.441-.645-1.44-1.441-1.44z"/></svg>
+                                </a>
+                                <a href="#" aria-label="WhatsApp social media" class="text-text-dark-secondary hover:text-white transition-colors">
+                                    <svg class="w-6 h-6" fill="currentColor" role="img" viewBox="0 0 24 24"><path d="M12.04 2.015c-5.46 0-9.9 4.44-9.9 9.9 0 1.77.465 3.45 1.285 4.93L2.01 22l5.145-1.34c1.43.76 3.035 1.165 4.71 1.165 5.46 0 9.9-4.44 9.9-9.9 0-5.455-4.44-9.895-9.9-9.895zM12.04 20.15c-1.67 0-3.29-.455-4.685-1.28L3.92 20.08l1.24-3.395c-.9-1.52-1.435-3.285-1.435-5.12 0-4.545 3.7-8.245 8.245-8.245 4.545 0 8.245 3.7 8.245 8.245 0 4.545-3.7 8.245-8.245 8.245zm4.52-6.475c-.25-.125-1.48-.73-1.71-.81-.23-.08-.395-.125-.565.125-.165.25-.645.81-.79 1.055-.14.25-.28.27-.53.085-.245-.165-1.035-.38-1.97-1.215-.725-.655-1.21-1.465-1.38-1.81-.17-.345-.015-.53.11-.655.11-.11.25-.28.37-.42.12-.14.165-.25.245-.415.085-.165.04-.31-.02-.435-.065-.125-.565-1.36-.775-1.865-.205-.48-.41-.415-.565-.42-.14-.005-.31-.005-.475-.005-.165 0-.435.06-.66.31-.22.25-.855.835-.855 2.03 0 1.2.875 2.355 1 2.53.12.165 1.71 2.735 4.155 3.69.58.22 1.04.355 1.4.45.62.145 1.19.125 1.64-.045.5-.185 1.48-.605 1.69-1.205.21-.6.21-1.11.145-1.23z"/></svg>
+                                </a>
+                                <a href="#" aria-label="LinkedIn social media" class="text-text-dark-secondary hover:text-white transition-colors">
+                                    <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/></svg>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-12 pt-8 border-t border-white/10 text-center text-sm text-text-dark-secondary">
+                          &copy; 2025 Punky Tiger Labs Inc. All rights reserved.
+                    </div>
+                </div>
+            </footer>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script>
+    document.addEventListener('DOMContentLoaded', () => {
+
+        // --- Preloader Logic ---
+        const preloader = document.getElementById('preloader');
+        const mainContent = document.getElementById('main-content');
+        const counterElement = document.getElementById('preloader-counter');
+        const progressBarElement = document.getElementById('progress-bar');
+        
+        // Simulating load completion for 1 second
+        let count = 0;
+        const interval = setInterval(() => {
+            if (count >= 100) {
+                clearInterval(interval);
+                setTimeout(() => {
+                    if (preloader) {
+                        preloader.classList.add('hidden');
+                    }
+                    if (mainContent) {
+                        mainContent.classList.add('loaded');
+                    }
+                }, 300);
+            } else {
+                count++;
+                if (counterElement) {
+                    counterElement.textContent = count;
+                }
+                if (progressBarElement) {
+                    progressBarElement.style.width = count + '%';
+                }
+            }
+        }, 10); // 10ms * 100 = 1000ms = 1 second
+
+        // --- Basic Setup ---
+        const header = document.getElementById('header');
+        window.addEventListener('scroll', () => {
+            if (header) {
+                header.classList.toggle('bg-bg-dark/80', window.scrollY > 50);
+                header.classList.toggle('backdrop-blur-sm', window.scrollY > 50);
+                header.classList.toggle('border-b', window.scrollY > 50);
+                header.classList.toggle('border-white/10', window.scrollY > 50);
+            }
+        });
+
+        // --- Mobile Menu ---
+        const hamburgerBtn = document.getElementById('hamburger-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        if (hamburgerBtn && mobileMenu) {
+            hamburgerBtn.addEventListener('click', () => {
+                hamburgerBtn.classList.toggle('open');
+                mobileMenu.classList.toggle('hidden');
+            });
+            mobileMenu.querySelectorAll('a').forEach(link => {
+                link.addEventListener('click', () => {
+                    hamburgerBtn.classList.remove('open');
+                    mobileMenu.classList.add('hidden');
+                });
+            });
+        }
+
+        // --- Video Player Logic ---
+        const videoWrapper = document.querySelector('.video-wrapper');
+        if (videoWrapper) {
+            const playButton = videoWrapper.querySelector('.play-button');
+            const iframe = videoWrapper.querySelector('iframe');
+            const originalSrc = iframe.src;
+
+            playButton.addEventListener('click', () => {
+                videoWrapper.classList.add('playing');
+                // Add autoplay to the src to start the video
+                iframe.src = originalSrc + "&autoplay=1";
+            });
+        }
+
+        // --- Advanced Scroll Animations ---
+        const scrollObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('is-visible');
+                    scrollObserver.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.1 });
+        document.querySelectorAll('[data-scroll-anim]').forEach(el => scrollObserver.observe(el));
+
+        // --- Animated Counter ---
+        const counterObserver = new IntersectionObserver((entries, observer) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const el = entry.target;
+                    const isDecimal = el.dataset.count.includes('.');
+                    const target = isDecimal ? parseFloat(el.dataset.count) : parseInt(el.dataset.count, 10);
+                    const duration = 2000;
+                    const frameDuration = 1000 / 60;
+                    const totalFrames = Math.round(duration / frameDuration);
+                    let current = 0;
+                    const increment = (target - current) / totalFrames;
+
+                    const updateCount = () => {
+                        current += increment;
+                        if (current >= target) {
+                            el.textContent = isDecimal ? target.toFixed(1) : target.toLocaleString();
+                        } else {
+                            el.textContent = isDecimal ? current.toFixed(1) : Math.floor(current).toLocaleString();
+                            requestAnimationFrame(updateCount);
+                        }
+                    };
+                    updateCount();
+                    observer.unobserve(el);
+                }
+            });
+        }, { threshold: 0.5 });
+        document.querySelectorAll('[data-count]').forEach(counter => counterObserver.observe(counter));
+
+        // --- Hero Spotlight Effect ---
+        const spotlight = document.querySelector('.spotlight');
+        const heroSection = document.getElementById('hero');
+        if (spotlight && heroSection) {
+            heroSection.addEventListener('mousemove', (e) => {
+                requestAnimationFrame(() => {
+                    spotlight.style.transform = `translate(${e.clientX}px, ${e.clientY}px)`;
+                });
+            });
+        }
+        
+        // --- Projects Section: Horizontal Scroll ---
+        const projectsContainer = document.getElementById('projects-container');
+        const projectsTrack = document.getElementById('projects-track');
+        if (projectsContainer && projectsTrack) {
+            window.addEventListener('scroll', () => {
+                const { top, height } = projectsContainer.getBoundingClientRect();
+                if (top < window.innerHeight && top > -height) {
+                    const scrollableHeight = height - window.innerHeight;
+                    const progress = Math.max(0, Math.min(1, (-top) / scrollableHeight));
+                    const maxScroll = projectsTrack.scrollWidth - projectsContainer.clientWidth;
+                    requestAnimationFrame(() => {
+                        projectsTrack.style.transform = `translateX(-${progress * maxScroll}px)`;
+                    });
+                }
+            });
+        }
+
+        // --- Interactive 3D Tilt Cards ---
+        document.querySelectorAll('.interactive-card').forEach(card => {
+            card.addEventListener('mousemove', (e) => {
+                const rect = card.getBoundingClientRect();
+                const x = e.clientX - rect.left; const y = e.clientY - rect.top;
+                const { width, height } = rect;
+                const rotateX = (y / height - 0.5) * -15; // Reduced intensity
+                const rotateY = (x / width - 0.5) * 15;  // Reduced intensity
+                requestAnimationFrame(() => {
+                    card.style.transform = `perspective(1500px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.03, 1.03, 1.03)`;
+                });
+            });
+            card.addEventListener('mouseleave', () => {
+                requestAnimationFrame(() => {
+                    card.style.transform = 'perspective(1500px) rotateX(0) rotateY(0) scale3d(1, 1, 1)';
+                });
+            });
+        });
+
+        // --- Product Gallery Logic ---
+        const mainImage = document.getElementById('gallery-main-image');
+        const thumbnails = document.querySelectorAll('.gallery-thumbnail');
+        if (mainImage && thumbnails.length > 0) {
+            thumbnails.forEach(thumbnail => {
+                thumbnail.addEventListener('click', function() {
+                    // Remove active class from all thumbnails
+                    thumbnails.forEach(t => t.classList.remove('active'));
+                    // Add active class to the clicked one
+                    this.classList.add('active');
+                    
+                    // Change main image with a fade effect
+                    mainImage.style.opacity = '0';
+                    setTimeout(() => {
+                        mainImage.src = this.src;
+                        mainImage.style.opacity = '1';
+                    }, 300);
+                });
+            });
+        }
+
+        // --- Node Network Background ---
+        class NodeNetwork {
+            constructor(container) {
+                this.container = container;
+                this.canvas = document.createElement('canvas');
+                this.canvas.className = 'node-canvas';
+                this.container.appendChild(this.canvas);
+                this.ctx = this.canvas.getContext('2d');
+                this.particles = [];
+                this.mouse = { x: null, y: null };
+                this.resize();
+                this.init();
+                this.animate();
+                window.addEventListener('resize', () => this.resize());
+                this.container.addEventListener('mousemove', (e) => {
+                    const rect = this.container.getBoundingClientRect();
+                    this.mouse.x = e.clientX - rect.left;
+                    this.mouse.y = e.clientY - rect.top;
+                });
+                this.container.addEventListener('mouseleave', () => {
+                    this.mouse.x = null;
+                    this.mouse.y = null;
+                });
+            }
+
+            resize() {
+                this.canvas.width = this.container.offsetWidth;
+                this.canvas.height = this.container.offsetHeight;
+                this.init();
+            }
+
+            init() {
+                this.particles = [];
+                const numberOfParticles = Math.floor((this.canvas.width * this.canvas.height) / 15000);
+                for (let i = 0; i < numberOfParticles; i++) {
+                    this.particles.push({
+                        x: Math.random() * this.canvas.width,
+                        y: Math.random() * this.canvas.height,
+                        vx: (Math.random() - 0.5) * 0.5,
+                        vy: (Math.random() - 0.5) * 0.5,
+                        radius: Math.random() * 1.5 + 1
+                    });
+                }
+            }
+
+            animate() {
+                this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+                this.updateParticles();
+                this.drawLines();
+                this.drawParticles();
+                requestAnimationFrame(() => this.animate());
+            }
+
+            updateParticles() {
+                this.particles.forEach(p => {
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    if (p.x < 0 || p.x > this.canvas.width) p.vx *= -1;
+                    if (p.y < 0 || p.y > this.canvas.height) p.vy *= -1;
+                });
+            }
+            
+            drawParticles() {
+                this.ctx.fillStyle = `rgba(34, 211, 238, 0.8)`;
+                this.particles.forEach(p => {
+                    this.ctx.beginPath();
+                    this.ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+                    this.ctx.fill();
+                });
+            }
+            
+            drawLines() {
+                let allPoints = [...this.particles];
+                if(this.mouse.x !== null) {
+                    allPoints.push({ ...this.mouse, radius: 50 });
+                }
+
+                for (let i = 0; i < allPoints.length; i++) {
+                    for (let j = i + 1; j < allPoints.length; j++) {
+                        const dist = Math.hypot(allPoints[i].x - allPoints[j].x, allPoints[i].y - allPoints[j].y);
+                        const linkDist = (i === allPoints.length - 1 && this.mouse.x !== null) ? 200 : 120;
+                        if (dist < linkDist) {
+                            this.ctx.strokeStyle = `rgba(139, 92, 246, ${1 - dist / linkDist})`;
+                            this.ctx.lineWidth = 0.5;
+                            this.ctx.beginPath();
+                            this.ctx.moveTo(allPoints[i].x, allPoints[i].y);
+                            this.ctx.lineTo(allPoints[j].x, allPoints[j].y);
+                            this.ctx.stroke();
+                        }
+                    }
+                }
+            }
+        }
+        
+        document.querySelectorAll('[data-node-canvas="true"]').forEach(section => {
+            new NodeNetwork(section);
+        });
+
+        // --- Three.js Canvases ---
+        const accentColor1 = 0x22d3ee; // Cyan
+        const accentColor2 = 0x8b5cf6; // Violet
+        const accentColor3 = 0x6d28d9; // Darker Violet
+        
+        const heroCanvasContainer = document.getElementById('hero-canvas-container');
+        if (heroCanvasContainer && typeof THREE !== 'undefined') {
+            const scene = new THREE.Scene(); const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000); const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true }); renderer.setSize(window.innerWidth, window.innerHeight); heroCanvasContainer.appendChild(renderer.domElement); const group = new THREE.Group(); scene.add(group); const geometry = new THREE.IcosahedronGeometry(1.5, 1); const material = new THREE.MeshStandardMaterial({ color: accentColor1, emissive: accentColor2, emissiveIntensity: 0.4, metalness: 0.7, roughness: 0.3, wireframe: true, transparent: true, opacity: 0.2 }); const mainShape = new THREE.Mesh(geometry, material); group.add(mainShape); const particlesGeometry = new THREE.BufferGeometry(); const particlesCnt = 5000; const posArray = new Float32Array(particlesCnt * 3); for (let i = 0; i < particlesCnt * 3; i++) { posArray[i] = (Math.random() - 0.5) * 12; } particlesGeometry.setAttribute('position', new THREE.BufferAttribute(posArray, 3)); const particlesMaterial = new THREE.PointsMaterial({ size: 0.015, color: accentColor1, transparent: true, opacity: 0.8 }); const particlesMesh = new THREE.Points(particlesGeometry, particlesMaterial); group.add(particlesMesh); const light1 = new THREE.PointLight(accentColor1, 2, 10); light1.position.set(2, 2, 2); scene.add(light1); const light2 = new THREE.PointLight(accentColor2, 2, 10); light2.position.set(-2, -2, -2); scene.add(light2); camera.position.z = 5; let mouseX = 0, mouseY = 0; document.addEventListener('mousemove', (e) => { mouseX = (e.clientX / window.innerWidth) * 2 - 1; mouseY = -(e.clientY / window.innerHeight) * 2 + 1; }); const clock = new THREE.Clock(); const animate = () => { requestAnimationFrame(animate); const elapsedTime = clock.getElapsedTime(); group.rotation.y = .1 * elapsedTime + mouseX * 0.3; group.rotation.x = .1 * elapsedTime + mouseY * 0.3; renderer.render(scene, camera); }; animate(); window.addEventListener('resize', () => { camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix(); renderer.setSize(window.innerWidth, window.innerHeight); });
+        }
+        const globeContainer = document.getElementById('globe-container');
+        if (globeContainer && typeof THREE !== 'undefined') {
+            const scene = new THREE.Scene(); const camera = new THREE.PerspectiveCamera(75, globeContainer.clientWidth / globeContainer.clientHeight, 0.1, 1000); const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true }); renderer.setSize(globeContainer.clientWidth, globeContainer.clientHeight); globeContainer.appendChild(renderer.domElement); 
+            const globeRadius = 1.8;
+            const sphere_geo = new THREE.SphereGeometry(globeRadius, 32, 32); 
+            const sphere_mat = new THREE.MeshBasicMaterial({ color: 0x1A1A1A, wireframe: true, transparent: true, opacity: 0.15 }); const sphere = new THREE.Mesh(sphere_geo, sphere_mat); scene.add(sphere); const points = []; for (let i=0; i<200; i++) { const vec = new THREE.Vector3(); vec.setFromSphericalCoords(globeRadius + 0.05, Math.acos(-1 + (2 * i) / 200), Math.sqrt(200 * Math.PI) * Math.acos(-1 + (2 * i) / 200)); points.push(vec); } const pointsGeometry = new THREE.BufferGeometry().setFromPoints(points); const pointsMaterial = new THREE.PointsMaterial({ color: accentColor2, size: 0.05 }); const pointField = new THREE.Points(pointsGeometry, pointsMaterial); scene.add(pointField); camera.position.z = 3.5; 
+            
+            function createArc(startPoint, endPoint) { 
+                const startVec = new THREE.Vector3().fromArray(startPoint); const endVec = new THREE.Vector3().fromArray(endPoint); const midPoint = new THREE.Vector3().addVectors(startVec, endVec).multiplyScalar(0.5).normalize().multiplyScalar(globeRadius + startVec.distanceTo(endVec) * 0.4); const curve = new THREE.QuadraticBezierCurve3(startVec, midPoint, endVec); const points = curve.getPoints(50); const geometry = new THREE.BufferGeometry().setFromPoints(points); 
+                const material = new THREE.LineBasicMaterial({ color: accentColor3, transparent: true, opacity: 1, linewidth: 2.5 }); 
+                const arc = new THREE.Line(geometry, material); return arc; 
+            } 
+            
+            setInterval(() => { if (typeof TWEEN === 'undefined') return; const p1Index = Math.floor(Math.random() * points.length); let p2Index = Math.floor(Math.random() * points.length); while(p1Index === p2Index) p2Index = Math.floor(Math.random() * points.length); const arc = createArc(points[p1Index].toArray(), points[p2Index].toArray()); scene.add(arc); let opacity = { val: 1 }; const tween = new TWEEN.Tween(opacity).to({ val: 0 }, 2000).easing(TWEEN.Easing.Quadratic.Out).onUpdate(() => { arc.material.opacity = opacity.val; }).onComplete(() => { scene.remove(arc); arc.geometry.dispose(); arc.material.dispose(); }).start(); }, 800);
+            
+            function animateGlobe() { requestAnimationFrame(animateGlobe); if (typeof TWEEN !== 'undefined') TWEEN.update(); sphere.rotation.y += 0.001; pointField.rotation.y += 0.001; renderer.render(scene, camera); } 
+            
+            const tweenScript = document.createElement('script'); 
+            tweenScript.src = 'https://cdnjs.cloudflare.com/ajax/libs/tween.js/18.6.4/tween.umd.js'; 
+            document.body.appendChild(tweenScript); 
+            tweenScript.onload = animateGlobe; 
+            
+            const resizeObserver = new ResizeObserver(() => { camera.aspect = globeContainer.clientWidth / globeContainer.clientHeight; camera.updateProjectionMatrix(); renderer.setSize(globeContainer.clientWidth, globeContainer.clientHeight); }); 
+            resizeObserver.observe(globeContainer);
+        }
+    });
+    </script>
+</body>
+</html>
